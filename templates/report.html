@@ -1,0 +1,436 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Hazard | RoadRelay 360</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            background: #0b1220;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 30px auto;
+            background: #142238;
+            padding: 35px;
+            border-radius: 14px;
+        }
+
+        h1 { color: #35c6d2; }
+        h2 { color: #35c6d2; font-size: 19px; margin-top: 28px; }
+        p { color: #aab7c8; line-height: 1.5; }
+
+        label {
+            display: block;
+            margin-top: 20px;
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #354760;
+            border-radius: 6px;
+            background: #0b1220;
+            color: white;
+            font-size: 15px;
+        }
+
+        textarea { min-height: 110px; resize: vertical; }
+
+        button {
+            background: #35c6d2;
+            color: #081321;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .location-btn, .voice-btn {
+            background: transparent;
+            border: 1px solid #35c6d2;
+            color: white;
+        }
+
+        .voice-row, .button-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .voice-row button, .button-row button { flex: 1; }
+
+        .hint {
+            font-size: 13px;
+            color: #91a4ba;
+            margin-top: 7px;
+        }
+
+        .status {
+            color: #35c6d2;
+            font-size: 13px;
+            margin-top: 10px;
+            min-height: 18px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 28px;
+            font-size: 16px;
+        }
+
+        a { color: #35c6d2; }
+
+        .divider {
+            border: 0;
+            border-top: 1px solid #354760;
+            margin: 25px 0;
+        }
+
+        @media (max-width: 500px) {
+            .container { padding: 23px; }
+            body { padding: 10px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <a href="/">← Back to homepage</a>
+
+    <h1>Report a Road Issue</h1>
+    <p>Report road hazards and help other commuters stay informed.</p>
+
+    <form id="reportForm" action="/report" method="POST" enctype="multipart/form-data">
+
+        <label for="category">Hazard category</label>
+        <select name="category" id="category" required>
+            <option value="">Select hazard</option>
+            <option value="accident">Accident</option>
+            <option value="pothole">Pothole</option>
+            <option value="waterlogging">Waterlogging</option>
+            <option value="road damage">Road Damage</option>
+            <option value="traffic congestion">Traffic Congestion</option>
+            <option value="heavy vehicle breakdown">Heavy Vehicle Breakdown</option>
+            <option value="tree breakdown">Tree Breakdown</option>
+            <option value="damaged signal">Damaged Traffic Signal</option>
+            <option value="blocked footpath">Blocked Footpath</option>
+            <option value="near miss">Near-Miss Incident</option>
+            <option value="other">Other</option>
+        </select>
+
+        <h2>Location details</h2>
+
+        <label for="location">Area / street / landmark</label>
+        <input
+            type="text"
+            name="location"
+            id="location"
+            placeholder="Example: Koramangala 5th Block, Bengaluru"
+            required
+        >
+        <p class="hint">
+            You can report a hazard somewhere else by entering that place here.
+        </p>
+
+        <label for="latitude">Latitude</label>
+        <input
+            type="number"
+            step="any"
+            name="latitude"
+            id="latitude"
+            placeholder="GPS latitude (editable)"
+        >
+
+        <label for="longitude">Longitude</label>
+        <input
+            type="number"
+            step="any"
+            name="longitude"
+            id="longitude"
+            placeholder="GPS longitude (editable)"
+        >
+
+        <div class="button-row">
+            <button type="button" class="location-btn" id="gpsButton">
+                Set My Location
+            </button>
+        </div>
+        <div class="status" id="gpsStatus" aria-live="polite">
+            Trying to capture your current location...
+        </div>
+        <p class="hint">
+            GPS coordinates are editable. If you are reporting a hazard elsewhere,
+            replace them with that location's coordinates.
+        </p>
+
+        <hr class="divider">
+
+        <h2>Describe the issue</h2>
+
+        <label for="description">Description</label>
+        <textarea
+            name="description"
+            id="description"
+            placeholder="Describe what is happening and any useful details..."
+            required
+        ></textarea>
+
+        <label for="voiceLanguage">Voice reporting language</label>
+        <select id="voiceLanguage">
+            <option value="en-IN">English (India)</option>
+            <option value="kn-IN">Kannada</option>
+        </select>
+
+        <div class="voice-row">
+            <button type="button" class="voice-btn" id="voiceButton">
+                🎙 Start Voice Reporting
+            </button>
+            <button type="button" class="location-btn" id="stopVoiceButton" disabled>
+                Stop
+            </button>
+        </div>
+        <div class="status" id="voiceStatus" aria-live="polite"></div>
+        <p class="hint">
+            Speak naturally, for example: "Tree breakdown in Koramangala".
+            Check the converted text and location before submitting.
+            If voice recognition is unavailable, type the report instead.
+        </p>
+
+        <label for="photo">Upload photograph (optional)</label>
+        <input type="file" name="photo" id="photo" accept="image/*">
+
+        <button type="submit" class="submit-btn" id="submitButton">
+            Submit Hazard Report
+        </button>
+    </form>
+</div>
+
+<script>
+    const categoryField = document.getElementById("category");
+    const locationField = document.getElementById("location");
+    const descriptionField = document.getElementById("description");
+    const latitudeField = document.getElementById("latitude");
+    const longitudeField = document.getElementById("longitude");
+    const gpsStatus = document.getElementById("gpsStatus");
+    const voiceStatus = document.getElementById("voiceStatus");
+
+    // Read quick-report settings from the URL.
+    const params = new URLSearchParams(window.location.search);
+    const requestedCategory = (params.get("category") || "").toLowerCase();
+    const quickAccident = requestedCategory === "accident" &&
+                          params.get("quick") === "1";
+
+    if (requestedCategory) {
+        const matchingOption = [...categoryField.options].find(
+            option => option.value === requestedCategory
+        );
+
+        if (matchingOption) {
+            categoryField.value = requestedCategory;
+        }
+    }
+
+    if (quickAccident) {
+        descriptionField.value = "Accident reported. Please add any available details.";
+        document.querySelector("h1").textContent = "Quick Accident Report";
+        document.querySelector("p").textContent =
+            "Your GPS location will be captured if you grant permission. Review before submitting.";
+    }
+
+    // Capture GPS coordinates. The user can edit them afterwards.
+    function getLocation() {
+        if (!navigator.geolocation) {
+            gpsStatus.textContent = "GPS is not supported by this browser. Enter the location manually.";
+            return;
+        }
+
+        gpsStatus.textContent = "Requesting location permission...";
+
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+
+                latitudeField.value = lat.toFixed(7);
+                longitudeField.value = lon.toFixed(7);
+
+                if (!locationField.value.trim()) {
+                    locationField.value = "GPS location captured - add area or landmark";
+                }
+
+                gpsStatus.textContent =
+                    "GPS captured successfully. You can edit the coordinates and area.";
+            },
+            function(error) {
+                let message = "Could not capture GPS. Enter the location manually.";
+
+                if (error.code === error.PERMISSION_DENIED) {
+                    message = "Location permission denied. Enter the location and coordinates manually.";
+                } else if (error.code === error.POSITION_UNAVAILABLE) {
+                    message = "Location unavailable. Try again or enter it manually.";
+                } else if (error.code === error.TIMEOUT) {
+                    message = "GPS request timed out. Try again or enter it manually.";
+                }
+
+                gpsStatus.textContent = message;
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 12000,
+                maximumAge: 0
+            }
+        );
+    }
+
+    document.getElementById("gpsButton").addEventListener("click", getLocation);
+
+    // Automatically request GPS when the report page opens.
+    window.addEventListener("load", getLocation);
+
+    // Voice-to-text using the browser's Web Speech API.
+    const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    let recognition = null;
+
+    if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        recognition.onstart = function() {
+            voiceStatus.textContent = "Listening... Speak now.";
+            document.getElementById("voiceButton").disabled = true;
+            document.getElementById("stopVoiceButton").disabled = false;
+        };
+
+        recognition.onresult = function(event) {
+            const transcript = event.results[0][0].transcript.trim();
+
+            descriptionField.value = descriptionField.value.trim()
+                ? descriptionField.value.trim() + " " + transcript
+                : transcript;
+
+            detectCategoryAndLocation(transcript);
+            voiceStatus.textContent = "Speech converted to text. Review the report before submitting.";
+        };
+
+        recognition.onerror = function(event) {
+            voiceStatus.textContent = "Voice recognition error: " + event.error +
+                ". You can type your report instead.";
+        };
+
+        recognition.onend = function() {
+            document.getElementById("voiceButton").disabled = false;
+            document.getElementById("stopVoiceButton").disabled = true;
+        };
+    } else {
+        document.getElementById("voiceButton").disabled = true;
+        voiceStatus.textContent =
+            "Voice reporting is not supported in this browser. Please type your report.";
+    }
+
+    document.getElementById("voiceButton").addEventListener("click", function() {
+        if (!recognition) return;
+
+        recognition.lang = document.getElementById("voiceLanguage").value;
+
+        try {
+            recognition.start();
+        } catch (error) {
+            voiceStatus.textContent = "Voice recognition is already starting. Try again in a moment.";
+        }
+    });
+
+    document.getElementById("stopVoiceButton").addEventListener("click", function() {
+        if (recognition) recognition.stop();
+    });
+
+    // Basic keyword detection to suggest a category and location.
+    // The user can always correct both fields manually.
+    function detectCategoryAndLocation(text) {
+        const spoken = text.toLowerCase();
+
+        const categories = [
+            { words: ["tree breakdown", "fallen tree", "tree fallen"], value: "tree breakdown" },
+            { words: ["heavy vehicle breakdown", "truck breakdown", "bus breakdown", "lorry breakdown"], value: "heavy vehicle breakdown" },
+            { words: ["traffic congestion", "traffic jam", "heavy traffic"], value: "traffic congestion" },
+            { words: ["road damage", "damaged road", "broken road"], value: "road damage" },
+            { words: ["waterlogging", "water logged", "flooded road"], value: "waterlogging" },
+            { words: ["pothole", "potholes"], value: "pothole" },
+            { words: ["accident", "crash", "collision"], value: "accident" },
+            { words: ["damaged signal", "broken signal"], value: "damaged signal" },
+            { words: ["blocked footpath"], value: "blocked footpath" },
+            { words: ["near miss"], value: "near miss" }
+        ];
+
+        for (const item of categories) {
+            if (item.words.some(word => spoken.includes(word))) {
+                categoryField.value = item.value;
+                break;
+            }
+        }
+
+        // Example: "Tree breakdown in Koramangala"
+        const locationMatch = text.match(/\bin\s+(.+)$/i);
+
+        if (locationMatch && locationMatch[1]) {
+            locationField.value = locationMatch[1].trim();
+        }
+    }
+
+    // Validate coordinates and confirm accident reports before submission.
+    document.getElementById("reportForm").addEventListener("submit", function(event) {
+        const lat = latitudeField.value.trim();
+        const lon = longitudeField.value.trim();
+
+        if ((lat && !lon) || (!lat && lon)) {
+            event.preventDefault();
+            alert("Enter both latitude and longitude, or leave both blank.");
+            return;
+        }
+
+        if (lat && lon) {
+            const latitude = Number(lat);
+            const longitude = Number(lon);
+
+            if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+                !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+                event.preventDefault();
+                alert("Please enter valid GPS coordinates.");
+                return;
+            }
+        }
+
+        if (categoryField.value === "accident") {
+            const confirmed = confirm(
+                "Submit this accident report with the location and details shown? Please verify the information first."
+            );
+
+            if (!confirmed) {
+                event.preventDefault();
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

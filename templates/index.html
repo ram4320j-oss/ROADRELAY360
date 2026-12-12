@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadRelay 360 | Safer Roads, Together</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #0b1220;
+            color: white;
+        }
+
+        header {
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #111c30;
+        }
+
+        header h2 { color: #38bdf8; }
+
+        header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .hero {
+            padding: 65px 7%;
+            background: linear-gradient(120deg, #10243d, #123b50);
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 18px;
+        }
+
+        .hero p {
+            color: #cbd5e1;
+            max-width: 650px;
+            line-height: 1.7;
+        }
+
+        .btn {
+            display: inline-block;
+            margin: 25px 10px 0 0;
+            padding: 13px 22px;
+            background: #38bdf8;
+            color: #06111e;
+            border: none;
+            border-radius: 7px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn.secondary {
+            background: transparent;
+            color: white;
+            border: 1px solid #38bdf8;
+        }
+
+        .dashboard { padding: 40px 7%; }
+
+        .dashboard h2 { margin-bottom: 20px; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #17243a;
+            padding: 22px;
+            border-radius: 10px;
+            border: 1px solid #263b57;
+        }
+
+        .stat-card h3 {
+            font-size: 28px;
+            color: #38bdf8;
+            margin-bottom: 8px;
+        }
+
+        .stat-card p { color: #cbd5e1; }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        input, select {
+            padding: 12px;
+            background: #17243a;
+            color: white;
+            border: 1px solid #38516f;
+            border-radius: 6px;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        #map {
+            height: 450px;
+            width: 100%;
+            border-radius: 12px;
+            z-index: 1;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            color: #cbd5e1;
+        }
+
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .recent { margin-top: 35px; }
+
+        .report-card {
+            background: #17243a;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            border: 1px solid #263b57;
+        }
+
+        .report-card:hover { border-color: #38bdf8; }
+
+        .report-card h3 {
+            color: #38bdf8;
+            margin-bottom: 8px;
+        }
+
+        .report-card p {
+            color: #cbd5e1;
+            margin-top: 5px;
+        }
+
+        .notice {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: #111c30;
+            color: #94a3b8;
+        }
+
+        .location-picker {
+            margin: 25px 7%;
+            padding: 24px;
+            background: #17243a;
+            border: 1px solid #38516f;
+            border-radius: 12px;
+        }
+
+        .location-picker h2 { margin-bottom: 10px; }
+
+        #reportLocationMap {
+            height: 360px;
+            width: 100%;
+            margin-top: 15px;
+            border-radius: 10px;
+            z-index: 1;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 700px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .hero h1 { font-size: 32px; }
+            #map { height: 350px; }
+        }
+
+        .route-planner {
+    background: #17243a;
+    padding: 22px;
+    margin-bottom: 25px;
+    border: 1px solid #38516f;
+    border-radius: 12px;
+}
+
+.route-planner h2 {
+    margin-bottom: 10px;
+}
+
+.route-planner p {
+    color: #cbd5e1;
+    margin-bottom: 15px;
+}
+
+.route-results {
+    margin-top: 18px;
+}
+
+.route-card {
+    background: #0b1220;
+    padding: 16px;
+    border-radius: 8px;
+    margin-top: 12px;
+    border: 1px solid #38516f;
+    cursor: pointer;
+}
+
+.route-card:hover {
+    border-color: #38bdf8;
+}
+
+.route-card h3 {
+    color: #38bdf8;
+    margin-bottom: 8px;
+}
+
+.route-card p {
+    margin: 5px 0;
+}
+
+.route-warning {
+    color: #facc15 !important;
+    font-size: 13px;
+}
+
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>RoadRelay 360</h2>
+    <a href="/report">Report a Hazard</a>
+</header>
+
+<section class="hero">
+    <h1>Safer Roads. Smarter Communities.</h1>
+
+    <p>
+        RoadRelay 360 helps commuters identify road hazards,
+        report dangerous conditions and stay informed through
+        community-powered road intelligence.
+    </p>
+
+    <a href="#dashboard" class="btn">Explore Road Map</a>
+    <a href="/report" class="btn secondary">Report a Hazard</a>
+
+    <button class="btn" id="quickReportBtn" onclick="quickReport()">
+        Report an Issue with This Road
+    </button>
+
+    <button class="btn secondary" id="voiceReportBtn" onclick="startVoiceReport()">
+        🎤 Submit Complaint Using Voice
+    </button>
+
+    <p id="actionMessage" class="notice" role="status"></p>
+</section>
+
+<section id="locationPicker" class="location-picker" style="display:none;">
+    <h2>Confirm Complaint Location</h2>
+    <p class="notice">
+        The map starts at your GPS location. Drag the pin or tap anywhere
+        on the map to select where the road issue actually is.
+    </p>
+
+    <div id="reportLocationMap"></div>
+    <p id="selectedLocationText" class="notice"></p>
+
+    <button class="btn" id="confirmLocationBtn" onclick="confirmSelectedReport()">
+        Confirm &amp; Submit Complaint
+    </button>
+
+    <button class="btn secondary" onclick="closeLocationPicker()">
+        Cancel
+    </button>
+</section>
+
+<section class="dashboard" id="dashboard">
+    <h2>Community Safety Dashboard</h2>
+
+    <div class="stats">
+        <div class="stat-card">
+            <h3 id="totalReports">0</h3>
+            <p>Total Reports</p>
+        </div>
+
+        <div class="stat-card">
+            <h3 id="potholeCount">0</h3>
+            <p>Potholes</p>
+        </div>
+
+        <div class="stat-card">
+            <h3 id="waterCount">0</h3>
+            <p>Waterlogging</p>
+        </div>
+
+        <div class="stat-card">
+            <h3 id="otherCount">0</h3>
+            <p>Other Hazards</p>
+        </div>
+    </div>
+
+    <div class="filters">
+        <input type="text" id="searchLocation"
+               placeholder="Search by location...">
+
+        <select id="categoryFilter">
+            <option value="all">All Categories</option>
+            <option value="Pothole">Pothole</option>
+            <option value="Waterlogging">Waterlogging</option>
+            <option value="Road Damage">Road Damage</option>
+            <option value="Other">Other</option>
+        </select>
+    </div>
+
+    <button class="btn" onclick="locateUser()">Find My Location</button>
+
+    <div class="legend">
+        <span><i class="dot" style="background:#facc15"></i> Pothole</span>
+        <span><i class="dot" style="background:#38bdf8"></i> Waterlogging</span>
+        <span><i class="dot" style="background:#ef4444"></i> Road Damage</span>
+        <span><i class="dot" style="background:#a78bfa"></i> Other</span>
+    </div>
+
+    <div class="route-planner">
+    <h2>🧭 Find a Safer Route</h2>
+
+    <p>
+        Compare available routes using community-reported road hazards.
+    </p>
+
+    <input
+        type="text"
+        id="destinationInput"
+        placeholder="Enter destination, e.g. MG Road"
+    >
+
+    <button class="btn" id="findRouteBtn" onclick="findSaferRoute()">
+        Find Safer Route
+    </button>
+
+    <p id="routeMessage" class="notice" role="status"></p>
+
+    <div id="routeResults" class="route-results"></div>
+</div>
+
+    <div id="map"></div>
+
+    <p class="notice">
+        Reports are community-submitted and have not necessarily been verified.
+    </p>
+
+    <div class="recent">
+        <h2>Recent Community Reports</h2>
+        <div id="reportList">
+            <p>Loading reports...</p>
+        </div>
+    </div>
+</section>
+
+<footer>
+    RoadRelay 360 | Building Safer Roads Together
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+        // Initialize map
+    const map = L.map('map').setView([12.9716, 77.5946], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let allHazards = [];
+    const markersLayer = L.layerGroup().addTo(map);
+
+    // Category marker colours
+    function getMarkerColor(category) {
+        const value = (category || '').toLowerCase();
+
+        if (value.includes('pothole')) return '#facc15';
+        if (value.includes('water')) return '#38bdf8';
+        if (value.includes('damage')) return '#ef4444';
+
+        return '#a78bfa';
+    }
+
+    // Fetch reports from Flask backend
+    async function loadHazards() {
+        try {
+            const response = await fetch('/api/hazards');
+
+            if (!response.ok) {
+                throw new Error('Could not fetch reports');
+            }
+
+            allHazards = await response.json();
+            updateDashboard();
+
+        } catch (error) {
+            console.error(error);
+
+            document.getElementById('reportList').textContent =
+                'Unable to load reports. Check your Flask server.';
+        }
+    }
+
+    // Update statistics, map and recent reports
+    function updateDashboard() {
+        const total = allHazards.length;
+
+        const potholes = allHazards.filter(h =>
+            (h.category || '').toLowerCase().includes('pothole')
+        ).length;
+
+        const water = allHazards.filter(h =>
+            (h.category || '').toLowerCase().includes('water')
+        ).length;
+
+        const other = total - potholes - water;
+
+        document.getElementById('totalReports').textContent = total;
+        document.getElementById('potholeCount').textContent = potholes;
+        document.getElementById('waterCount').textContent = water;
+        document.getElementById('otherCount').textContent = other;
+
+        const search = document.getElementById('searchLocation')
+            .value.toLowerCase().trim();
+
+        const category = document.getElementById('categoryFilter').value;
+
+        const filtered = allHazards.filter(h => {
+            const matchesLocation =
+                (h.location || '').toLowerCase().includes(search);
+
+            const matchesCategory =
+                category === 'all' || h.category === category;
+
+            return matchesLocation && matchesCategory;
+        });
+
+        // Refresh map markers
+        markersLayer.clearLayers();
+
+        filtered.forEach(h => {
+            if (h.latitude != null && h.longitude != null) {
+                const lat = Number(h.latitude);
+                const lng = Number(h.longitude);
+
+                if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+                const marker = L.circleMarker([lat, lng], {
+                    radius: 9,
+                    color: getMarkerColor(h.category),
+                    fillColor: getMarkerColor(h.category),
+                    fillOpacity: 0.9
+                });
+
+                marker.bindPopup(`
+                    <b>${escapeHTML(h.category)}</b><br>
+                    ${escapeHTML(h.location)}<br>
+                    ${escapeHTML(h.description)}
+                `);
+
+                markersLayer.addLayer(marker);
+            }
+        });
+
+        // Refresh recent report list
+        const reportList = document.getElementById('reportList');
+        reportList.replaceChildren();
+
+        if (filtered.length === 0) {
+            reportList.textContent = 'No matching reports found.';
+            return;
+        }
+
+        filtered.slice().reverse().forEach(h => {
+            const card = document.createElement('div');
+            card.className = 'report-card';
+
+            const heading = document.createElement('h3');
+            heading.textContent = h.category || 'Unknown hazard';
+
+            const location = document.createElement('p');
+            location.textContent =
+                'Location: ' + (h.location || 'Not specified');
+
+            const description = document.createElement('p');
+            description.textContent = h.description || '';
+
+            card.append(heading, location, description);
+
+            if (h.latitude != null && h.longitude != null) {
+                card.addEventListener('click', () => {
+                    const lat = Number(h.latitude);
+                    const lng = Number(h.longitude);
+
+                    if (Number.isFinite(lat) && Number.isFinite(lng)) {
+                        map.setView([lat, lng], 16);
+                    }
+                });
+            }
+
+            reportList.appendChild(card);
+        });
+    }
+
+    // Escape text before inserting it into popup HTML
+    function escapeHTML(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[char]);
+    }
+
+    // Find user's current location
+    function locateUser() {
+        map.locate({
+            setView: true,
+            maxZoom: 16
+        });
+    }
+
+    map.on('locationfound', function(event) {
+        L.marker(event.latlng)
+            .addTo(map)
+            .bindPopup('You are here!')
+            .openPopup();
+    });
+
+    map.on('locationerror', function() {
+        alert('Unable to access your location. Please allow location permission.');
+    });
+
+    // Search and category filters
+    document.getElementById('searchLocation')
+        .addEventListener('input', updateDashboard);
+
+    document.getElementById('categoryFilter')
+        .addEventListener('change', updateDashboard);
+
+            // LOCATION PICKER + QUICK REPORTS
+
+    let pickerMap = null;
+    let pickerMarker = null;
+    let selectedLatitude = null;
+    let selectedLongitude = null;
+    let pendingReport = null;
+
+    function getCategoryFromComplaint(complaint) {
+        const text = complaint.toLowerCase();
+
+        if (text.includes("pothole")) return "pothole";
+        if (text.includes("accident") || text.includes("crash")) return "accident";
+        if (text.includes("waterlogging") || text.includes("flood")) return "waterlogging";
+        if (text.includes("traffic") || text.includes("congestion")) return "traffic congestion";
+        if (text.includes("tree")) return "tree breakdown";
+        if (text.includes("signal")) return "damaged signal";
+        if (text.includes("footpath")) return "blocked footpath";
+        if (text.includes("near miss")) return "near miss";
+        if (text.includes("road damage") || text.includes("broken road")) return "road damage";
+
+        return "other";
+    }
+
+    function openReportLocationPicker(lat, lng, reportData) {
+        pendingReport = reportData;
+        selectedLatitude = lat;
+        selectedLongitude = lng;
+
+        const panel = document.getElementById("locationPicker");
+        panel.style.display = "block";
+
+        if (!pickerMap) {
+            pickerMap = L.map("reportLocationMap").setView([lat, lng], 16);
+
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(pickerMap);
+
+            pickerMarker = L.marker([lat, lng], {
+                draggable: true
+            }).addTo(pickerMap);
+
+            pickerMarker.on("dragend", function () {
+                const point = pickerMarker.getLatLng();
+                selectedLatitude = point.lat;
+                selectedLongitude = point.lng;
+                updatePickerCoordinates();
+            });
+
+            pickerMap.on("click", function (event) {
+                pickerMarker.setLatLng(event.latlng);
+                selectedLatitude = event.latlng.lat;
+                selectedLongitude = event.latlng.lng;
+                updatePickerCoordinates();
+            });
+        } else {
+            pickerMap.setView([lat, lng], 16);
+            pickerMarker.setLatLng([lat, lng]);
+        }
+
+        updatePickerCoordinates();
+        setTimeout(() => pickerMap.invalidateSize(), 150);
+        panel.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function updatePickerCoordinates() {
+        document.getElementById("selectedLocationText").textContent =
+            "Selected point: " + selectedLatitude.toFixed(6) +
+            ", " + selectedLongitude.toFixed(6);
+    }
+
+    function closeLocationPicker() {
+        document.getElementById("locationPicker").style.display = "none";
+        pendingReport = null;
+    }
+
+    // ONE-TAP ROAD ISSUE REPORT
+    function quickReport() {
+        const message = document.getElementById("actionMessage");
+        message.textContent = "Requesting location permission...";
+
+        if (!navigator.geolocation) {
+            message.textContent =
+                "GPS is unavailable. Choose the location on the map.";
+
+            openReportLocationPicker(12.9716, 77.5946, {
+                type: "quick"
+            });
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            position => {
+                message.textContent = "";
+
+                openReportLocationPicker(
+                    position.coords.latitude,
+                    position.coords.longitude,
+                    { type: "quick" }
+                );
+            },
+            () => {
+                message.textContent =
+                    "GPS permission unavailable. Select the complaint location on the map.";
+
+                openReportLocationPicker(12.9716, 77.5946, {
+                    type: "quick"
+                });
+            },
+            { enableHighAccuracy: true, timeout: 15000 }
+        );
+    }
+
+    // VOICE REPORTING
+    function startVoiceReport() {
+        const SpeechRecognition =
+            window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        const message = document.getElementById("actionMessage");
+
+        if (!SpeechRecognition) {
+            message.textContent =
+                "Voice recognition is unavailable in this browser. Try Chrome or use Report a Hazard.";
+            return;
+        }
+
+        const recognition = new SpeechRecognition();
+        recognition.lang = "en-IN";
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        const button = document.getElementById("voiceReportBtn");
+        button.disabled = true;
+
+        message.textContent = "Listening... Speak your complaint.";
+
+        recognition.onresult = function (event) {
+            const complaint = event.results[0][0].transcript.trim();
+            button.disabled = false;
+
+            const approved = window.confirm(
+                "Recognised complaint:\n\n" + complaint +
+                "\n\nContinue and choose its location?"
+            );
+
+            if (approved) {
+                beginVoiceLocationSelection(complaint);
+            } else {
+                message.textContent = "Voice complaint cancelled.";
+            }
+        };
+
+        recognition.onerror = function () {
+            message.textContent =
+                "Voice recognition failed. Please try again.";
+
+            button.disabled = false;
+        };
+
+        recognition.onend = function () {
+            button.disabled = false;
+        };
+
+        try {
+            recognition.start();
+        } catch (error) {
+            message.textContent =
+                "Could not start voice recognition. Try again.";
+
+            button.disabled = false;
+        }
+    }
+
+    function beginVoiceLocationSelection(complaint) {
+        const message = document.getElementById("actionMessage");
+
+        const reportData = {
+            type: "voice",
+            description: complaint,
+            category: getCategoryFromComplaint(complaint)
+        };
+
+        message.textContent = "Getting your current location...";
+
+        if (!navigator.geolocation) {
+            message.textContent =
+                "GPS unavailable. Select the location on the map.";
+
+            openReportLocationPicker(12.9716, 77.5946, reportData);
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            position => {
+                message.textContent = "";
+
+                openReportLocationPicker(
+                    position.coords.latitude,
+                    position.coords.longitude,
+                    reportData
+                );
+            },
+            () => {
+                message.textContent =
+                    "GPS permission unavailable. Select the complaint location on the map.";
+
+                openReportLocationPicker(12.9716, 77.5946, reportData);
+            },
+            { enableHighAccuracy: true, timeout: 15000 }
+        );
+    }
+
+    // SUBMIT COMPLAINT TO FLASK BACKEND
+    async function confirmSelectedReport() {
+        const message = document.getElementById("actionMessage");
+        const submitButton = document.getElementById("confirmLocationBtn");
+
+        if (!pendingReport ||
+            selectedLatitude === null ||
+            selectedLongitude === null) {
+
+            message.textContent = "Please select a location on the map.";
+            return;
+        }
+
+        submitButton.disabled = true;
+        message.textContent = "Submitting complaint...";
+
+        const endpoint = pendingReport.type === "voice"
+            ? "/api/voice-report"
+            : "/api/quick-report";
+
+        const payload = {
+            latitude: selectedLatitude,
+            longitude: selectedLongitude
+        };
+
+        if (pendingReport.type === "voice") {
+            payload.description = pendingReport.description;
+            payload.category = pendingReport.category;
+        }
+
+        try {
+            const response = await fetch(endpoint, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.error || "Could not submit complaint."
+                );
+            }
+
+            message.textContent =
+                "Complaint submitted successfully! Report ID: " + result.id;
+
+            closeLocationPicker();
+            loadHazards();
+
+        } catch (error) {
+            message.textContent = error.message;
+
+        } finally {
+            submitButton.disabled = false;
+        }
+    }
+
+    // SAFER ROUTE SUGGESTIONS
+
+const routeLayer = L.layerGroup().addTo(map);
+
+let calculatedRoutes = [];
+let selectedRouteIndex = 0;
+
+function calculateDistance(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const toRad = value => value * Math.PI / 180;
+
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+
+    const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) *
+        Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) ** 2;
+
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+// Estimate distance from a hazard to a route.
+// Sample route coordinates to keep calculations lightweight.
+function distanceToRoute(hazard, coordinates) {
+    let minimumDistance = Infinity;
+
+    for (let i = 0; i < coordinates.length; i += 5) {
+        const [lng, lat] = coordinates[i];
+
+        const distance = calculateDistance(
+            Number(hazard.latitude),
+            Number(hazard.longitude),
+            lat,
+            lng
+        );
+
+        minimumDistance = Math.min(minimumDistance, distance);
+    }
+
+    return minimumDistance;
+}
+
+// Calculate hazard exposure for a route.
+function calculateRouteRisk(route, hazards) {
+    let score = 0;
+    let nearbyCount = 0;
+
+    hazards.forEach(hazard => {
+        if (
+            hazard.latitude == null ||
+            hazard.longitude == null
+        ) return;
+
+        const distance = distanceToRoute(
+            hazard,
+            route.geometry.coordinates
+        );
+
+        if (distance <= 75) {
+            nearbyCount++;
+
+            const severity = (hazard.severity || "low").toLowerCase();
+
+            if (severity === "critical") score += 4;
+            else if (severity === "high") score += 3;
+            else if (severity === "medium") score += 2;
+            else score += 1;
+        }
+    });
+
+    return {
+        score,
+        nearbyCount
+    };
+}
+
+function formatDistance(meters) {
+    return meters >= 1000
+        ? (meters / 1000).toFixed(1) + " km"
+        : Math.round(meters) + " m";
+}
+
+function formatDuration(seconds) {
+    const minutes = Math.round(seconds / 60);
+
+    if (minutes >= 60) {
+        return Math.floor(minutes / 60) + " hr " +
+            (minutes % 60) + " min";
+    }
+
+    return minutes + " min";
+}
+
+// Find the user's current location and destination.
+async function findSaferRoute() {
+    const destination =
+        document.getElementById("destinationInput").value.trim();
+
+    const message = document.getElementById("routeMessage");
+    const results = document.getElementById("routeResults");
+    const button = document.getElementById("findRouteBtn");
+
+    if (!destination) {
+        message.textContent = "Enter a destination first.";
+        return;
+    }
+
+    if (!navigator.geolocation) {
+        message.textContent = "Your browser does not support GPS.";
+        return;
+    }
+
+    button.disabled = true;
+    results.replaceChildren();
+    routeLayer.clearLayers();
+
+    message.textContent = "Getting your current location...";
+
+    navigator.geolocation.getCurrentPosition(
+        async position => {
+            try {
+                const startLat = position.coords.latitude;
+                const startLng = position.coords.longitude;
+
+                message.textContent = "Finding your destination...";
+
+                // Search destination using OpenStreetMap Nominatim.
+                const searchURL =
+                    "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" +
+                    encodeURIComponent(
+                        destination + ", Bengaluru, Karnataka, India"
+                    );
+
+                const geocodeResponse = await fetch(searchURL);
+
+                if (!geocodeResponse.ok) {
+                    throw new Error("Destination search failed.");
+                }
+
+                const places = await geocodeResponse.json();
+
+                if (!places.length) {
+                    throw new Error("Destination not found. Try another name.");
+                }
+
+                const endLat = Number(places[0].lat);
+                const endLng = Number(places[0].lon);
+
+                message.textContent = "Calculating available routes...";
+
+                // Get latest community reports.
+                const hazardResponse = await fetch("/api/hazards");
+
+                if (!hazardResponse.ok) {
+                    throw new Error("Could not load community hazard reports.");
+                }
+
+                const hazards = await hazardResponse.json();
+
+                // Request alternative routes from OSRM.
+                const routeURL =
+                    "https://router.project-osrm.org/route/v1/driving/" +
+                    startLng + "," + startLat + ";" +
+                    endLng + "," + endLat +
+                    "?overview=full&geometries=geojson&alternatives=true&steps=false";
+
+                const routeResponse = await fetch(routeURL);
+
+                if (!routeResponse.ok) {
+                    throw new Error("Routing service is unavailable.");
+                }
+
+                const routeData = await routeResponse.json();
+
+                if (
+                    routeData.code !== "Ok" ||
+                    !routeData.routes ||
+                    routeData.routes.length === 0
+                ) {
+                    throw new Error("No driving route found.");
+                }
+
+                // Score each available route.
+                calculatedRoutes = routeData.routes.map((route, index) => {
+                    const risk = calculateRouteRisk(route, hazards);
+
+                    return {
+                        ...route,
+                        originalIndex: index,
+                        riskScore: risk.score,
+                        nearbyHazards: risk.nearbyCount
+                    };
+                });
+
+                // Lowest reported hazard exposure first.
+                calculatedRoutes.sort((a, b) =>
+                    a.riskScore - b.riskScore
+                );
+
+                selectedRouteIndex = 0;
+
+                displaySaferRoutes();
+
+                map.setView([startLat, startLng], 12);
+
+                L.marker([startLat, startLng])
+                    .addTo(routeLayer)
+                    .bindPopup("Your starting location");
+
+                L.marker([endLat, endLng])
+                    .addTo(routeLayer)
+                    .bindPopup("Your destination");
+
+                drawSelectedRoute(0);
+
+                message.textContent =
+                    "Route comparison complete. " +
+                    calculatedRoutes.length + " route option(s) found.";
+
+            } catch (error) {
+                console.error(error);
+                message.textContent = error.message;
+
+            } finally {
+                button.disabled = false;
+            }
+        },
+
+        () => {
+            message.textContent =
+                "GPS permission denied or unavailable. Allow location access and try again.";
+
+            button.disabled = false;
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 15000
+        }
+    );
+}
+
+// Show route comparison cards.
+function displaySaferRoutes() {
+    const results = document.getElementById("routeResults");
+    results.replaceChildren();
+
+    calculatedRoutes.forEach((route, index) => {
+        const card = document.createElement("div");
+        card.className = "route-card";
+
+        const heading = document.createElement("h3");
+
+        heading.textContent = index === 0
+            ? "⭐ Recommended: Lowest Reported Hazard Exposure"
+            : "Alternative Route " + (index + 1);
+
+        const distance = document.createElement("p");
+        distance.textContent =
+            "Distance: " + formatDistance(route.distance);
+
+        const duration = document.createElement("p");
+        duration.textContent =
+            "Estimated travel time: " + formatDuration(route.duration);
+
+        const hazardCount = document.createElement("p");
+        hazardCount.textContent =
+            "Reported hazards nearby: " + route.nearbyHazards;
+
+        const risk = document.createElement("p");
+        risk.textContent =
+            "Hazard exposure score: " + route.riskScore;
+
+        const warning = document.createElement("p");
+        warning.className = "route-warning";
+        warning.textContent =
+            "Based only on available community reports. Conditions may change.";
+
+        card.append(
+            heading,
+            distance,
+            duration,
+            hazardCount,
+            risk,
+            warning
+        );
+
+        card.addEventListener("click", () => {
+            drawSelectedRoute(index);
+        });
+
+        results.appendChild(card);
+    });
+}
+
+// Draw the chosen route on the map.
+function drawSelectedRoute(index) {
+    if (!calculatedRoutes[index]) return;
+
+    selectedRouteIndex = index;
+    routeLayer.clearLayers();
+
+    const route = calculatedRoutes[index];
+
+    const coordinates = route.geometry.coordinates.map(point => [
+        point[1],
+        point[0]
+    ]);
+
+    const routeLine = L.polyline(coordinates, {
+        color: index === 0 ? "#22c55e" : "#38bdf8",
+        weight: 7,
+        opacity: 0.85
+    }).addTo(routeLayer);
+
+    routeLine.bindPopup(
+        index === 0
+            ? "Recommended route: lowest reported hazard exposure"
+            : "Alternative route"
+    );
+
+    map.fitBounds(routeLine.getBounds(), {
+        padding: [35, 35]
+    });
+}
+
+    // Initial dashboard load
+    loadHazards();
+
+</script>
+
+</body>
+</html>
